@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#572f25"><link rel="manifest" href="manifest.webmanifest">
+<title>Our Wedding Telephone</title>
+<style>
+:root{--ivory:#f6f0e5;--mahogany:#572f25;--wood:#754a36;--leaf:#526c42;--gold:#c29b58;--ink:#30231c;--line:#d8c6a7}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+main{min-height:100svh;display:grid;place-items:center;padding:22px 16px}
+.panel{position:relative;overflow:hidden;width:min(100%,520px);min-height:590px;padding:30px 24px 26px;text-align:center;border:7px double var(--gold);outline:1px solid var(--mahogany);outline-offset:-13px;border-radius:18px;background:linear-gradient(150deg,#fffaf0,#efe3d0);box-shadow:0 18px 50px #38231935}
+.panel:before,.panel:after{content:"✿  ❀  ✿  ❀  ✿";display:block;color:var(--leaf);font-size:17px;letter-spacing:7px;white-space:nowrap;opacity:.85}
+.panel:after{position:absolute;bottom:13px;left:0;right:0}
+.kicker{margin-top:22px;color:var(--leaf);font:700 10px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase}
+h1{font-size:clamp(38px,10vw,56px);line-height:1.03;font-weight:400;color:var(--mahogany);margin:22px 0 14px}
+h2{font-size:32px;font-weight:400;color:var(--mahogany);margin:16px 0}
+p{font-size:17px;line-height:1.55;color:#514034}
+.sub{font:12px Arial,sans-serif;color:#766451}
+input{width:100%;padding:17px 14px;margin:18px 0;border:1px solid var(--gold);border-radius:8px;background:#fffdf8;color:var(--ink);font:19px Arial,sans-serif}
+button{width:100%;min-height:54px;margin-top:12px;padding:15px 20px;border:1px solid #a77c3f;border-radius:7px;background:var(--mahogany);color:#fff8eb;font:700 13px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 4px 0 #3c201b}
+button.secondary{background:transparent;color:var(--mahogany);box-shadow:none;border:1px solid var(--leaf)}
+button.stop{background:#8e302b;border-color:#8e302b}
+button:disabled{opacity:.45}
+.hidden{display:none!important}
+.flower{font-size:30px;color:#fff;filter:drop-shadow(0 2px 2px #9b8153);animation:sway 4s ease-in-out infinite;transform-origin:top center;margin:10px auto}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-25px;color:#fff;font-size:15px;opacity:.8;animation:fall 8s linear infinite}
+.petal:nth-child(1){left:12%;animation-delay:0s}.petal:nth-child(2){left:36%;animation-delay:2s}.petal:nth-child(3){left:68%;animation-delay:4s}.petal:nth-child(4){left:86%;animation-delay:1s}
+@keyframes fall{to{transform:translateY(650px) rotate(240deg);opacity:0}}
+.lamp{font-size:42px;margin:12px auto;color:var(--gold);text-shadow:0 0 8px #d7ad63;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.25)}}
+video{width:100%;max-height:42vh;background:#211713;border:3px solid var(--gold);border-radius:9px;margin:14px 0;transform:scaleX(-1)}
+.timer{font:700 32px Arial,sans-serif;color:var(--mahogany);font-variant-numeric:tabular-nums;margin:8px}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b32f29;margin-right:8px;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.row{display:flex;gap:10px}.row button{flex:1}
+.list{text-align:left;max-height:46vh;overflow:auto}
+.item{border:1px solid var(--line);padding:12px;border-radius:8px;margin:10px 0;font:13px Arial,sans-serif;background:#fffaf1}
+.item button{width:auto;min-height:38px;padding:9px 12px;font-size:10px}
+#adminLink{position:fixed;right:8px;bottom:8px;width:auto;min-height:30px;padding:5px 8px;font-size:9px;opacity:.24;box-shadow:none}
+.notice{font:12px Arial,sans-serif;color:#766451;line-height:1.5}
+</style></head>
+<body><main>
+<section class="panel" id="welcome">
+ <div class="petals"><span class="petal">✿</span><span class="petal">❀</span><span class="petal">✿</span><span class="petal">❀</span></div>
+ <div class="flower">❀ ❀ ❀</div><div class="kicker">A little keepsake from our Muhurtham</div>
+ <h1>Leave us<br>a message</h1>
+ <p>We're so happy you're here.<br>Pick up the phone and leave us a little memory.</p>
+ <button id="start">Begin your message</button>
+ <p class="sub">A video message · Up to 3 minutes</p>
+</section>
+<section class="panel hidden" id="nameScreen">
+ <div class="flower">✿</div><div class="kicker">First things first</div><h2>Who's calling?</h2>
+ <p>Tell us who's leaving this lovely message.</p><input id="guestName" maxlength="60" placeholder="Your name" autocomplete="name">
+ <button id="continue">Continue</button><button class="secondary back">Back</button>
+</section>
+<section class="panel hidden" id="ready">
+ <div class="lamp">♨</div><div class="kicker">You're on the line</div><h2 id="helloName">Hello!</h2>
+ <p>Pick up the handset, get comfortable, and tell us whatever is on your mind.</p>
+ <p class="sub">Your voice and video will be recorded together.</p>
+ <button id="record">Start recording</button><button class="secondary back">Change name</button>
+</section>
+<section class="panel hidden" id="recording">
+ <div class="kicker"><span class="pulse"></span>Recording your message</div><h2>We're listening</h2>
+ <video id="preview" autoplay muted playsinline></video><div class="timer" id="timer">00:00 / 03:00</div>
+ <p class="sub">Take your time. The recording ends automatically at three minutes.</p>
+ <button class="stop" id="stop">Finish message</button>
+</section>
+<section class="panel hidden" id="saved">
+ <div class="flower">❀ ✿ ❀</div><div class="kicker">A memory saved</div><h1>Thank you!</h1>
+ <p>Your message has been saved on this phone.</p><p>Thank you for being part of our story.</p><button id="another">Next guest</button>
+</section>
+<section class="panel hidden" id="admin">
+ <div class="kicker">Private collection</div><h2>Saved messages</h2><p class="sub" id="count"></p><div class="list" id="messageList"></div>
+ <button class="secondary" id="exportAll">Download all videos</button><button class="secondary" id="adminBack">Back to welcome</button>
+ <p class="notice">Do not clear browser data or uninstall the app before exporting and checking every video.</p>
+</section>
+</main><button id="adminLink" class="secondary">Host</button>
+<script>
+const screens=['welcome','nameScreen','ready','recording','saved','admin'];const $=id=>document.getElementById(id);function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+let guest='',stream=null,recorder=null,chunks=[],startedAt=0,tick=null,db=null;
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('MalligaiMahoganyGuestbook',1);r.onupgradeneeded=()=>r.result.createObjectStore('messages',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
+function save(x){return new Promise((ok,no)=>{let t=db.transaction('messages','readwrite');t.objectStore('messages').add(x).onsuccess=e=>ok(e.target.result);t.onerror=()=>no(t.error)})}
+function all(){return new Promise((ok,no)=>{let r=db.transaction('messages').objectStore('messages').getAll();r.onsuccess=()=>ok(r.result.sort((a,b)=>b.created-a.created));r.onerror=()=>no(r.error)})}
+function time(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+$('start').onclick=()=>show('nameScreen');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('nameScreen'));
+$('continue').onclick=()=>{guest=$('guestName').value.trim();if(!guest){alert('Please enter your name.');return}$('helloName').textContent='Vanakkam, '+guest+'!';show('ready')};
+async function begin(){try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
+ $('preview').srcObject=stream;let candidates=['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];let mime=candidates.find(x=>MediaRecorder.isTypeSupported(x))||'';
+ recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}:undefined);chunks=[];
+ recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+ recorder.onstop=async()=>{clearInterval(tick);let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});try{await save({name:guest,created:Date.now(),blob,type:blob.type,size:blob.size})}catch(e){alert('Could not save the video. Please ask the host for help.')}
+ stream?.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;show('saved')};
+ recorder.start(1000);startedAt=Date.now();show('recording');let update=()=>{let n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=time(n)+' / 03:00';if(n>=180&&recorder?.state==='recording')recorder.stop()};update();tick=setInterval(update,250);
+ if(navigator.wakeLock?.request){try{window.wakeLockRef=await navigator.wakeLock.request('screen')}catch(e){}}
+ }catch(e){alert('Camera or microphone could not start. Check permissions and handset connection, then try again. '+e.message)}}
+$('record').onclick=begin;$('stop').onclick=()=>{if(recorder?.state==='recording')recorder.stop()};
+$('another').onclick=()=>{$('guestName').value='';guest='';show('welcome')};
+$('adminLink').onclick=admin;$('adminBack').onclick=()=>show('welcome');
+async function admin(){show('admin');let xs=await all();$('count').textContent=xs.length+' saved message(s)';$('messageList').innerHTML='';xs.forEach(m=>{let d=document.createElement('div');d.className='item';let t=document.createElement('div');t.textContent=m.name+' · '+new Date(m.created).toLocaleString()+' · '+(m.size/1048576).toFixed(1)+' MB';d.append(t);let b=document.createElement('button');b.textContent='Download';b.onclick=()=>download(m);d.append(b);$('messageList').append(d)})}
+function download(m){let u=URL.createObjectURL(m.blob),a=document.createElement('a');a.href=u;a.download=m.name.replace(/[^a-z0-9_-]/gi,'_')+'_'+new Date(m.created).toISOString().replace(/[:.]/g,'-')+'.'+(m.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+$('exportAll').onclick=async()=>{let xs=await all();if(!xs.length){alert('No messages yet');return}xs.forEach((m,i)=>setTimeout(()=>download(m),i*1500));alert('Downloads started. Keep this app open until they finish.')};
+(async()=>{try{await openDB();if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){alert('Local storage could not be initialized: '+e.message)}})();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
