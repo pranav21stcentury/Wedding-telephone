@@ -1,30 +1,26 @@
-VERSION 0.7 — PHOTO-REAL MANDAP DESIGN
+VERSION 0.8 — CLEAN TEXT + AUTO VIDEO DOWNLOAD
 
-This update replaces the tiny SVG/icon decorations with a full-width, locally bundled mandap photograph on every app screen:
-- Dense jasmine and orange marigold garlands
-- Green mango-leaf thoranam
-- Maroon and gold drapes
-- Multiple glowing brass kuthuvilakku lamps
-- Rich red carpet and colourful central rangoli
-- Warm amber lighting
+Changes:
+- Removes the obstructing green flower / icon rows from the ready and thank-you screens.
+- Keeps the large mandap photograph as the primary decoration.
+- Retains the existing local IndexedDB database name and schema: MalligaiMahoganyGuestbook.
+- After each recording is saved to IndexedDB, automatically starts a download of a separate video file.
+- Updates the service worker cache to v08 and precaches mandap-ceremony.png.
 
-The same hero artwork appears on welcome, name entry, ready, recording, saved/thank-you, and host saved-messages screens. It is stored locally as mandap-ceremony.png and does not require internet after installation.
+Upload/replace all four files in the GitHub Pages repository:
+1. index.html
+2. manifest.webmanifest
+3. sw.js
+4. mandap-ceremony.png
 
-Also fixes several obvious typos in the carried-forward source, including Promise constructor and bottom positioning.
+After commit/deployment, open the GitHub Pages URL with ?v=08 at the end.
+Confirm the bottom-right host button says V0.8.
 
-INSTALL:
-1. Extract this ZIP.
-2. Upload/replace ALL FOUR files in your GitHub repository:
-   index.html
-   manifest.webmanifest
-   sw.js
-   mandap-ceremony.png
-3. Commit changes and wait for GitHub Pages deployment.
-4. Open your site with ?v=07 at the end of the URL.
-5. Check bottom-right host button: it should say V0.7.
+VIDEO STORAGE IMPORTANT:
+This web/PWA version keeps a local IndexedDB copy and starts a browser download into the phone's Downloads folder. Android/Chrome may show a download permission or confirmation. It cannot silently write directly to the Gallery/Movies folder. A native Android app using Android MediaStore is required for reliable direct Gallery saving.
 
-Example:
-https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/?v=07
+KIOSK MODE:
+This GitHub Pages version is an installable web app/PWA, not yet a native APK. For the event, Android screen pinning can keep the app on screen, but true managed kiosk/lock-task mode requires a native Android app and device-owner provisioning or an appropriate kiosk-management setup. Do not assume that a PWA alone can prevent all system navigation.
 
-IMPORTANT:
-Do not clear Chrome site data or uninstall the app before exporting existing recordings. The IndexedDB database name remains MalligaiMahoganyGuestbook so existing locally stored videos are preserved.
+DATA SAFETY:
+Do not clear Chrome site data or uninstall the PWA until all existing test videos have been exported and checked. The database name is intentionally unchanged to preserve existing IndexedDB recordings.

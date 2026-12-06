@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6b2d24"><link rel="manifest" href="manifest.webmanifest">
-<title>Our Muhurtham Telephone · v0.7</title>
+<title>Our Muhurtham Telephone · v0.8</title>
 <style>
 :root{--cream:#fff5df;--paper:#f8e8c9;--red:#9d3029;--deep:#612b25;--green:#315d3e;--leaf:#66834b;--gold:#c89a45;--pink:#d86b83;--orange:#df8734;--ink:#45271f}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Georgia,'Times New Ran',serif;background:linear-gradient(135deg,#f8e9c9,#fff8e9 45%,#f2dfbd);min-height:100vh}
@@ -60,6 +60,30 @@ button.secondary{background:linear-gradient(110deg,#fff9ec,#f6e6c9);color:#315d3
  .panel{padding-top:12px;padding-bottom:22px}
 }
 
+
+/* v0.8: photo-led mandap layout and unobstructed text */
+.panel{padding-top:18px}
+.mandap-hero{
+  width:calc(100% + 40px);
+  height:clamp(175px,48vw,255px);
+  margin:-18px -20px 20px;
+  background-image:linear-gradient(180deg,rgba(35,10,10,.02),rgba(35,10,10,.08)),url("./mandap-ceremony.png");
+  background-size:cover;
+  background-position:center 54%;
+  border-bottom:4px solid #c99a48;
+}
+#ready .mandap-hero,#saved .mandap-hero,#nameScreen .mandap-hero{
+  height:clamp(165px,43vw,225px);
+}
+#ready h2,#saved h1,#nameScreen h2{margin-top:18px}
+#ready .kicker,#saved .kicker,#nameScreen .kicker{margin-top:10px}
+#ready p,#saved p,#nameScreen p{max-width:95%}
+#ready .flower-line,#saved .flower-line{display:none!important}
+@media(max-height:760px){
+ .mandap-hero{height:clamp(130px,34vw,175px);margin-top:-12px}
+ .panel{padding-top:12px;padding-bottom:22px}
+}
+
 </style></head><body><main>
 <section class="panel" id="welce">
 <span class="petal p1">✿</span><span class="petal p2">❀</span><span class="petal p3">✿</span><span class="petal p4">❀</span>
@@ -77,15 +101,15 @@ button.secondary{background:linear-gradient(110deg,#fff9ec,#f6e6c9);color:#315d3
 <div class="kicker">First things first</div><h2>Who's calling?</h2><p>Tell us who's leaving this lovely message.</p><input id="guestName" maxlength="60" placeholder="Your name"><button id="continue">Continue</button><button class="secondary back">Back</button></section>
 <section class="panel hidden" id="ready">
 <div class="mandap-hero" aria-label="Wedding mandap with jasmine garlands, mango leaves, brass lamps and rangoli"></div>
-<div class="kicker">You're on the line</div><h2 id="helloName">Vanakkam!</h2><p>Pick up the handset, get comfortable, and tell us whatever is on your mind.</p><p class="sub">Your voice and video will be recorded together. The camera appears only when your message begins.</p><div class="flower-line">♫　❀　♫</div><button id="record">Start recording</button><button class="secondary back">Change name</button></section>
+<div class="kicker">You're on the line</div><h2 id="helloName">Vanakkam!</h2><p>Pick up the handset, get comfortable, and tell us whatever is on your mind.</p><p class="sub">Your voice and video will be recorded together. The camera appears only when your message begins.</p><button id="record">Start recording</button><button class="secondary back">Change name</button></section>
 <section class="panel hidden" id="recording">
 <div class="mandap-hero" aria-label="Wedding mandap with jasmine garlands, mango leaves, brass lamps and rangoli"></div>
 <div class="kicker"><span class="pulse"></span>Recording your message</div><h2>We're listening</h2><p class="sub">Your camera is now on</p><video id="preview" autoplay muted playsinline></video><div class="timer" id="timer">00:00 / 03:00</div><p class="sub">Take your time. The recording ends automatically at three minutes.</p><button class="stop" id="stop">Finish message</button></section>
 <section class="panel hidden" id="saved">
 <div class="mandap-hero" aria-label="Wedding mandap with jasmine garlands, mango leaves, brass lamps and rangoli"></div>
-<div class="kicker">A memory saved</div><h1>Thank you!</h1><p id="savedText">Your message has been saved on this phone.</p><p>Thank you for being part of our story.</p><div class="flower-line">✿　❀　✿</div><button id="another">Next guest</button></section>
-<section class="panel hidden" id="admin"><div class="mandap-hero" aria-label="Wedding mandap with jasmine garlands, mango leaves, brass lamps and rangoli"></div><div class="kicker">Host's private collection</div><h2>Saved messages</h2><p class="sub" id="count">Loading…</p><div class="list" id="messageList"></div><button class="secondary" id="exportAll">Download all videos</button><button class="secondary" id="adminBack">Back to welcome</button><p class="sub">Videos are stored only in this browser on this phone. Download and back them up. Do not clear browser data or uninstall before exporting.</p></section>
-</main><button id="adminLink">HOST · SAVED MESSAGES · V0.7</button>
+<div class="kicker">A memory saved</div><h1>Thank you!</h1><p id="savedText">Your message has been saved on this phone.</p><p>Thank you for being part of our story.</p><button id="another">Next guest</button></section>
+<section class="panel hidden" id="admin"><div class="mandap-hero" aria-label="Wedding mandap with jasmine garlands, mango leaves, brass lamps and rangoli"></div><div class="kicker">Host's private collection</div><h2>Saved messages</h2><p class="sub" id="count">Loading…</p><div class="list" id="messageList"></div><button class="secondary" id="exportAll">Download all videos</button><button class="secondary" id="adminBack">Back to welcome</button><p class="sub">Each recording is kept in this browser and an automatic video download is started. Check My Files > Downloads. Do not clear browser data before confirming the downloads.</p></section>
+</main><button id="adminLink">HOST · SAVED MESSAGES · V0.8</button>
 <script>
 const screens=['welce','nameScreen','ready','recording','saved','admin'];const $=id=>document.getElementById(id);function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
 let guest='',stream=null,recorder=null,chunks=[],startedAt=0,tick=null,db=null;
@@ -95,7 +119,14 @@ function all(){return new Promise((ok,no)=>{let r=db.transaction('messages').obj
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 $('start').onclick=()=>show('nameScreen');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('nameScreen'));
 $('continue').onclick=()=>{guest=$('guestName').value.trim();if(!guest){alert('Please enter your name.');return}$('helloName').textContent='Vanakkam, '+guest+'!';show('ready')};
-async function begin(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});$('preview').srcObject=stream;let types=['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];let mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=async()=>{clearInterval(tick);let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});try{await save({name:guest,created:Date.now(),blob,type:blob.type,size:blob.size});$('savedText').textContent='Your message has been saved on this phone.'}catch(e){$('savedText').textContent='The video could not be saved. Please tell the host.'}stream?.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;show('saved')};recorder.start(1000);startedAt=Date.now();show('recording');let update=()=>{let n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=fmt(n)+' / 03:00';if(n>=180&&recorder?.state==='recording')recorder.stop()};update();tick=setInterval(update,250);if(navigator.storage?.persist){try{await navigator.storage.persist()}catch(e){}}if(navigator.wakeLock?.request){try{window.wakeLockRef=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){alert('Camera or microphone could not start. Check permissions and handset connection, then try again. '+e.message)}}
+async function begin(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});$('preview').srcObject=stream;let types=['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];let mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=async()=>{clearInterval(tick);let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});try{
+const created=Date.now();
+const message={name:guest,created,blob,type:blob.type,size:blob.size};
+await save(message);
+$('savedText').textContent='Your message is saved on this phone. A video copy is being downloaded to Downloads.';
+show('saved');
+download(message);
+}catch(e){$('savedText').textContent='The video could not be saved. Please tell the host.'}stream?.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;show('saved')};recorder.start(1000);startedAt=Date.now();show('recording');let update=()=>{let n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=fmt(n)+' / 03:00';if(n>=180&&recorder?.state==='recording')recorder.stop()};update();tick=setInterval(update,250);if(navigator.storage?.persist){try{await navigator.storage.persist()}catch(e){}}if(navigator.wakeLock?.request){try{window.wakeLockRef=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){alert('Camera or microphone could not start. Check permissions and handset connection, then try again. '+e.message)}}
 $('record').onclick=begin;$('stop').onclick=()=>{if(recorder?.state==='recording')recorder.stop()};$('another').onclick=()=>{$('guestName').value='';guest='';show('welce')};
 $('adminLink').onclick=admin;$('adminBack').onclick=()=>show('welce');
 async function admin(){show('admin');try{let xs=await all();$('count').textContent=xs.length+' message(s) saved on this phone';$('messageList').innerHTML='';xs.forEach(m=>{let d=document.createElement('div');d.className='item';let t=document.createElement('div');t.textContent=m.name+' · '+new Date(m.created).toLocaleString()+' · '+(m.size/1048576).toFixed(1)+' MB';d.append(t);let b=document.createElement('button');b.textContent='Download video';b.onclick=()=>download(m);d.append(b);$('messageList').append(d)})}catch(e){$('count').textContent='Could not read saved messages: '+e.message}}
