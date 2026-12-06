@@ -1,45 +1,77 @@
-<!doctype html><html lang="en"><head>
+<!doctype html>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#572f25"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6b2d24"><link rel="manifest" href="manifest.webmanifest">
 <title>Our Muhurtham Telephone</title>
 <style>
-:root{--ivory:#f7f0e4;--mahogany:#572f25;--leaf:#526c42;--gold:#c29b58;--ink:#34251e}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fffaf1,var(--ivory) 65%);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
-main{min-height:100svh;display:grid;place-items:center;padding:15px 12px}
-.panel{position:relative;overflow:hidden;width:min(100%,540px);min-height:620px;padding:22px 22px 34px;text-align:center;border:7px double var(--gold);outline:1px solid var(--mahogany);outline-offset:-13px;border-radius:18px;background:linear-gradient(155deg,#fffaf1,#efe2ce);box-shadow:0 18px 50px #38231930}
-.panel:before{content:"";position:absolute;inset:12px;border:1px solid #9b7950;border-radius:10px;pointer-events:none}
-.hidden{display:none!important}.thoranam{font-size:22px;letter-spacing:7px;color:var(--leaf);margin:8px auto;animation:sway 4s ease-in-out infinite}
-@keyframes sway{50%{transform:translateY(3px)}}.kicker{position:relative;z-index:1;margin-top:14px;color:var(--leaf);font:700 10px Arial;letter-spacing:.22em;text-transform:uppercase}
-h1{position:relative;z-index:1;font-size:clamp(38px,10vw,55px);line-height:1.04;font-weight:400;color:var(--mahogany);margin:20px 0 14px}h2{font-size:31px;font-weight:400;color:var(--mahogany);margin:15px 0}
-p{position:relative;z-index:1;font-size:17px;line-height:1.5;color:#514034}.sub{font:12px Arial;color:#766451}
-.motifs{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:15px;margin:17px auto;color:var(--leaf);font-size:24px}
-.lamp{font-size:48px;color:var(--gold);text-shadow:0 0 12px #d7ad63;animation:glow 2.4s infinite}@keyframes glow{50%{filter:brightness(1.35)}}
-.om{display:inline-grid;place-items:center;width:53px;height:53px;border:1px solid var(--gold);border-radius:50%;color:var(--mahogany);font-size:27px;background:#f9efd9}
-input{position:relative;z-index:1;width:100%;padding:17px 14px;margin:18px 0;border:1px solid var(--gold);border-radius:8px;background:#fffdf8;color:var(--ink);font:19px Arial}
-button{position:relative;z-index:1;width:100%;min-height:54px;margin-top:12px;padding:15px 20px;border:1px solid #a77c3f;border-radius:7px;background:var(--mahogany);color:#fff8eb;font:700 13px Arial;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 4px 0 #3c201b}
-button.secondary{background:transparent;color:var(--mahogany);box-shadow:none;border:1px solid var(--leaf)}button.stop{background:#8e302b;border-color:#8e302b}
-video{position:relative;z-index:1;width:100%;max-height:40vh;object-fit:contain;background:#211713;border:3px solid var(--gold);border-radius:9px;margin:12px 0;transform:scaleX(-1)}
-.timer{position:relative;z-index:1;font:700 31px Arial;color:var(--mahogany);font-variant-numeric:tabular-nums;margin:8px}
-.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b32f29;margin-right:8px;animation:pulse 1.1s infinite}@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
-.petal{position:absolute;top:-25px;color:#fff;font-size:16px;opacity:.8;animation:fall 9s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(700px) rotate(260deg);opacity:0}}
-.p1{left:12%}.p2{left:36%;animation-delay:2s}.p3{left:68%;animation-delay:4s}.p4{left:87%;animation-delay:1s}
-.list{text-align:left;max-height:43vh;overflow:auto;position:relative;z-index:1}.item{border:1px solid #d8c6a7;padding:12px;border-radius:8px;margin:10px 0;font:13px Arial;background:#fffaf1}.item button{width:auto;min-height:38px;padding:9px 12px;font-size:10px}
-#adminLink{position:fixed;right:8px;bottom:8px;width:auto;min-height:34px;padding:5px 9px;font-size:9px;opacity:.55;box-shadow:none;background:#fff8eb;color:var(--mahogany);border:1px solid var(--gold)}
+:root{--cream:#fff5df;--paper:#f8e8c9;--red:#9d3029;--deep:#612b25;--green:#315d3e;--leaf:#66834b;--gold:#c89a45;--pink:#d86b83;--orange:#df8734;--ink:#45271f}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:linear-gradient(135deg,#f8e9c9,#fff8e9 45%,#f2dfbd);min-height:100vh}
+main{min-height:100svh;display:grid;place-items:center;padding:14px 10px}
+.panel{position:relative;isolation:isolate;overflow:hidden;width:min(100%,540px);min-height:690px;padding:18px 20px 30px;text-align:center;border:8px double var(--gold);outline:2px solid #7d4a2c;outline-offset:-15px;border-radius:22px;background:radial-gradient(ellipse at 50% 28%,#fffdf5 0,#fff2d9 56%,#f3dfbd 100%);box-shadow:0 18px 50px #49281735}
+.panel:before{content:"";position:absolute;inset:12px;border:1px solid #b58a4e;border-radius:13px;pointer-events:none;z-index:-1}
+.hidden{display:none!important}
+.top-art{width:100%;height:185px;display:block;margin:-2px auto 0}
+.kicker{position:relative;z-index:2;margin:4px auto 12px;color:var(--green);font:800 10px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+h1{position:relative;z-index:2;font-size:clamp(39px,10vw,57px);line-height:1.01;font-weight:400;color:var(--deep);margin:15px 0 14px;text-shadow:0 1px #fff}
+h2{position:relative;z-index:2;font-size:34px;font-weight:400;color:var(--deep);margin:13px 0}
+p{position:relative;z-index:2;font-size:17px;line-height:1.5;color:#574034;margin:10px auto}.sub{font:12px/1.5 Arial,sans-serif;color:#78634d}
+.flower-line{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:10px;margin:10px auto;color:var(--pink);font-size:23px}
+button{position:relative;z-index:3;width:100%;min-height:56px;margin-top:13px;padding:15px 18px;border:1px solid #b77e38;border-radius:8px;background:linear-gradient(135deg,#8d2d28,#b23d32);color:#fff8e9;font:800 13px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 0 #61251f}
+button.secondary{background:transparent;color:var(--deep);box-shadow:none;border:1.5px solid var(--green)}button.stop{background:linear-gradient(135deg,#a12625,#c13d31);border-color:#8b2925}
+input{position:relative;z-index:2;width:100%;padding:17px 14px;margin:18px 0;border:1.5px solid var(--gold);border-radius:8px;background:#fffdf7;color:var(--ink);font:19px Arial,sans-serif}
+video{position:relative;z-index:2;width:100%;max-height:40vh;object-fit:contain;background:#211713;border:4px solid var(--gold);border-radius:10px;margin:12px 0;transform:scaleX(-1)}
+.timer{position:relative;z-index:2;font:800 31px Arial,sans-serif;color:var(--deep);font-variant-numeric:tabular-nums;margin:8px}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:#bd2828;margin-right:8px;animation:pulse 1.1s infinite}@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.petal{position:absolute;top:-25px;z-index:1;color:#d66d7e;font-size:18px;opacity:.8;animation:fall 10s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(760px) rotate(300deg);opacity:0}}
+.p1{left:12%}.p2{left:34%;animation-delay:2s;color:#e5a33f}.p3{left:69%;animation-delay:4s}.p4{left:88%;animation-delay:1s;color:#e5a33f}
+.list{text-align:left;max-height:42vh;overflow:auto;position:relative;z-index:2}.item{border:1px solid #d8c6a7;padding:12px;border-radius:8px;margin:10px 0;font:13px Arial,sans-serif;background:#fffaf1}.item button{width:auto;min-height:38px;padding:9px 12px;font-size:10px}
+#adminLink{position:fixed;right:8px;bottom:8px;width:auto;min-height:34px;padding:5px 9px;font-size:9px;opacity:.65;box-shadow:none;background:#fff8eb;color:var(--deep);border:1px solid var(--gold)}
 </style></head><body><main>
 <section class="panel" id="welcome">
 <span class="petal p1">✿</span><span class="petal p2">❀</span><span class="petal p3">✿</span><span class="petal p4">❀</span>
-<div class="thoranam">❧ ❀ ❧ ❀ ❧ ❀ ❧</div><div class="motifs">✿　❀　✿　❀　✿</div>
-<div class="motifs"><span class="om">ॐ</span><span class="lamp">♨</span><span class="om">श्री</span></div>
-<div class="kicker">A little keepsake from our Muhurtham</div><h1>Leave us<br>a message</h1>
+<svg class="top-art" viewBox="0 0 500 185" role="img" aria-label="Jasmine garlands, mango leaf festoon and brass wedding lamp">
+<defs>
+ <linearGradient id="brass" x1="0" x2="1"><stop stop-color="#8c5b25"/><stop offset=".35" stop-color="#f2d17b"/><stop offset=".65" stop-color="#b47b32"/><stop offset="1" stop-color="#f8df91"/></linearGradient>
+ <radialGradient id="flame"><stop stop-color="#fffbd0"/><stop offset=".45" stop-color="#ffbd45"/><stop offset="1" stop-color="#e65b20" stop-opacity="0"/></radialGradient>
+ <g id="jasmine"><circle r="5" fill="#fffdf4" stroke="#d7c9a7" stroke-width=".8"/><circle r="2" fill="#f4e9cc"/></g>
+ <g id="leaf"><path d="M0 0 Q-18 -17 -27 0 Q-17 18 0 0 Q17 -18 27 0 Q17 18 0 0Z" fill="#426b3d" stroke="#2e5735" stroke-width="1"/><path d="M-23 0H23" stroke="#9bb16d" stroke-width="1"/></g>
+</defs>
+<!-- leafy festoon -->
+<path d="M8 15 Q125 80 250 25 Q375 80 492 15" fill="none" stroke="#66834b" stroke-width="3"/>
+<g transform="translate(32 26) rotate(20)"><use href="#leaf"/></g><g transform="translate(85 46) rotate(25)"><use href="#leaf"/></g><g transform="translate(140 54) rotate(8)"><use href="#leaf"/></g><g transform="translate(195 46) rotate(-10)"><use href="#leaf"/></g><g transform="translate(250 28)"><use href="#leaf"/></g><g transform="translate(305 46) rotate(10)"><use href="#leaf"/></g><g transform="translate(360 54) rotate(-8)"><use href="#leaf"/></g><g transform="translate(415 46) rotate(-25)"><use href="#leaf"/></g><g transform="translate(468 26) rotate(-20)"><use href="#leaf"/></g>
+<!-- draped jasmine strings -->
+<path d="M30 17 Q75 120 120 27 M120 27 Q165 120 210 20 M290 20 Q335 120 380 27 M380 27 Q425 120 470 17" fill="none" stroke="#c7b58d" stroke-width="2"/>
+<g><use href="#jasmine" x="40" y="38"/><use href="#jasmine" x="48" y="55"/><use href="#jasmine" x="58" y="73"/><use href="#jasmine" x="69" y="88"/><use href="#jasmine" x="80" y="101"/><use href="#jasmine" x="91" y="111"/><use href="#jasmine" x="102" y="118"/><use href="#jasmine" x="112" y="119"/>
+<use href="#jasmine" x="130" y="39"/><use href="#jasmine" x="140" y="58"/><use href="#jasmine" x="151" y="76"/><use href="#jasmine" x="162" y="91"/><use href="#jasmine" x="174" y="105"/><use href="#jasmine" x="186" y="114"/><use href="#jasmine" x="198" y="117"/>
+<use href="#jasmine" x="300" y="39"/><use href="#jasmine" x="310" y="58"/><use href="#jasmine" x="321" y="76"/><use href="#jasmine" x="332" y="91"/><use href="#jasmine" x="344" y="105"/><use href="#jasmine" x="356" y="114"/><use href="#jasmine" x="368" y="117"/>
+<use href="#jasmine" x="390" y="38"/><use href="#jasmine" x="400" y="55"/><use href="#jasmine" x="410" y="73"/><use href="#jasmine" x="421" y="88"/><use href="#jasmine" x="432" y="101"/><use href="#jasmine" x="443" y="111"/><use href="#jasmine" x="454" y="118"/></g>
+<!-- flower bunches -->
+<g transform="translate(20 120)"><circle r="8" fill="#d94d68"/><circle cx="12" cy="-5" r="7" fill="#f3a13e"/><circle cx="18" cy="8" r="7" fill="#f7e8d0"/><circle cx="5" cy="15" r="7" fill="#cf5372"/></g>
+<g transform="translate(480 120)"><circle r="8" fill="#d94d68"/><circle cx="-12" cy="-5" r="7" fill="#f3a13e"/><circle cx="-18" cy="8" r="7" fill="#f7e8d0"/><circle cx="-5" cy="15" r="7" fill="#cf5372"/></g>
+<!-- kuthuvilakku -->
+<ellipse cx="250" cy="157" rx="55" ry="8" fill="#8d572b" opacity=".16"/>
+<path d="M218 157 Q250 148 282 157 L274 164 Q250 170 226 164Z" fill="url(#brass)" stroke="#9a692c"/>
+<path d="M239 153 Q250 135 261 153 L257 157 L243 157Z" fill="url(#brass)" stroke="#9a692c"/>
+<path d="M246 145 Q238 132 247 120 Q255 133 250 145Z" fill="url(#brass)"/>
+<path d="M250 144 Q242 126 253 111 Q264 128 250 144Z" fill="url(#flame)"/>
+<ellipse cx="250" cy="119" rx="19" ry="22" fill="url(#flame)" opacity=".65"/>
+<path d="M246 153 L246 91 Q250 84 254 91 L254 153" fill="url(#brass)" stroke="#9a692c"/>
+<path d="M238 110 Q250 101 262 110 L258 115 L242 115Z" fill="url(#brass)" stroke="#9a692c"/>
+<path d="M226 157 Q250 148 274 157" fill="none" stroke="#f9df93" stroke-width="2"/>
+</svg>
+<div class="kicker">A little keepsake from our Muhurtham</div>
+<h1>Leave us<br>a message</h1>
 <p>We're so happy you're here.<br>Pick up the phone and leave us a little memory.</p>
-<div class="motifs">♧　♨　♧　♫</div><button id="start">Begin your message</button>
-<p class="sub">A video message · Up to 3 minutes</p><div class="motifs">✥ ❀ ✥</div>
+<div class="flower-line">✿ <span style="color:#df8734">❀</span> ♫ <span style="color:#d65c75">✿</span> ❀</div>
+<button id="start">Begin your message</button><p class="sub">A video message · Up to 3 minutes</p>
+<div class="flower-line" style="color:#c89a45">✥　✿　✥</div>
 </section>
-<section class="panel hidden" id="nameScreen"><div class="thoranam">❧ ❀ ❧ ❀ ❧</div><div class="motifs"><span class="lamp">♨</span><span class="om">ॐ</span></div><div class="kicker">First things first</div><h2>Who's calling?</h2><p>Tell us who's leaving this lovely message.</p><input id="guestName" maxlength="60" placeholder="Your name"><button id="continue">Continue</button><button class="secondary back">Back</button></section>
-<section class="panel hidden" id="ready"><div class="thoranam">❧ ❀ ❧ ❀ ❧</div><div class="motifs"><span class="lamp">♨</span><span class="om">ॐ</span></div><div class="kicker">You're on the line</div><h2 id="helloName">Vanakkam!</h2><p>Pick up the handset, get comfortable, and tell us whatever is on your mind.</p><p class="sub">Your voice and video will be recorded together. The camera appears only when your message begins.</p><div class="motifs">♫　♬　♫</div><button id="record">Start recording</button><button class="secondary back">Change name</button></section>
-<section class="panel hidden" id="recording"><div class="thoranam">❧ ❀ ❧</div><div class="kicker"><span class="pulse"></span>Recording your message</div><h2>We're listening</h2><p class="sub">Your camera is now on</p><video id="preview" autoplay muted playsinline></video><div class="timer" id="timer">00:00 / 03:00</div><p class="sub">Take your time. The recording ends automatically at three minutes.</p><button class="stop" id="stop">Finish message</button></section>
-<section class="panel hidden" id="saved"><div class="thoranam">❧ ❀ ❧ ❀ ❧</div><div class="motifs"><span class="lamp">♨</span><span class="om">ॐ</span></div><div class="kicker">A memory saved</div><h1>Thank you!</h1><p id="savedText">Your message has been saved on this phone.</p><p>Thank you for being part of our story.</p><div class="motifs">✿　❀　✿</div><button id="another">Next guest</button></section>
-<section class="panel hidden" id="admin"><div class="thoranam">❧ ❀ ❧ ❀ ❧</div><div class="kicker">Host's private collection</div><h2>Saved messages</h2><p class="sub" id="count">Loading…</p><div class="list" id="messageList"></div><button class="secondary" id="exportAll">Download all videos</button><button class="secondary" id="adminBack">Back to welcome</button><p class="sub">Videos are stored only in this browser on this phone. Download and back them up. Do not clear browser data or uninstall before exporting.</p></section>
+
+<section class="panel hidden" id="nameScreen"><div class="top-art" style="height:115px;display:grid;place-items:center;font-size:72px;color:#bd8a37">♨ <span style="font-size:42px;color:#426b3d">✿</span></div><div class="kicker">First things first</div><h2>Who's calling?</h2><p>Tell us who's leaving this lovely message.</p><input id="guestName" maxlength="60" placeholder="Your name"><button id="continue">Continue</button><button class="secondary back">Back</button></section>
+<section class="panel hidden" id="ready"><div class="top-art" style="height:125px;display:grid;place-items:center;font-size:76px;color:#bd8a37">♨ <span style="font-size:42px;color:#426b3d">❀</span></div><div class="kicker">You're on the line</div><h2 id="helloName">Vanakkam!</h2><p>Pick up the handset, get comfortable, and tell us whatever is on your mind.</p><p class="sub">Your voice and video will be recorded together. The camera appears only when your message begins.</p><div class="flower-line">♫　❀　♫</div><button id="record">Start recording</button><button class="secondary back">Change name</button></section>
+<section class="panel hidden" id="recording"><div class="flower-line">❀　✿　❀</div><div class="kicker"><span class="pulse"></span>Recording your message</div><h2>We're listening</h2><p class="sub">Your camera is now on</p><video id="preview" autoplay muted playsinline></video><div class="timer" id="timer">00:00 / 03:00</div><p class="sub">Take your time. The recording ends automatically at three minutes.</p><button class="stop" id="stop">Finish message</button></section>
+<section class="panel hidden" id="saved"><div class="top-art" style="height:125px;display:grid;place-items:center;font-size:76px;color:#bd8a37">♨ <span style="font-size:42px;color:#426b3d">✿</span></div><div class="kicker">A memory saved</div><h1>Thank you!</h1><p id="savedText">Your message has been saved on this phone.</p><p>Thank you for being part of our story.</p><div class="flower-line">✿　❀　✿</div><button id="another">Next guest</button></section>
+<section class="panel hidden" id="admin"><div class="kicker">Host's private collection</div><h2>Saved messages</h2><p class="sub" id="count">Loading…</p><div class="list" id="messageList"></div><button class="secondary" id="exportAll">Download all videos</button><button class="secondary" id="adminBack">Back to welcome</button><p class="sub">Videos are stored only in this browser on this phone. Download and back them up. Do not clear browser data or uninstall before exporting.</p></section>
 </main><button id="adminLink">HOST · SAVED MESSAGES</button>
 <script>
 const screens=['welcome','nameScreen','ready','recording','saved','admin'];const $=id=>document.getElementById(id);function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
@@ -50,7 +82,7 @@ function all(){return new Promise((ok,no)=>{let r=db.transaction('messages').obj
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 $('start').onclick=()=>show('nameScreen');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('nameScreen'));
 $('continue').onclick=()=>{guest=$('guestName').value.trim();if(!guest){alert('Please enter your name.');return}$('helloName').textContent='Vanakkam, '+guest+'!';show('ready')};
-async function begin(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});$('preview').srcObject=stream;let types=['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];let mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=async()=>{clearInterval(tick);let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});try{await save({name:guest,created:Date.now(),blob,type:blob.type,size:blob.size});$('savedText').textContent='Your message has been saved on this phone.'}catch(e){$('savedText').textContent='The video could not be saved. Please tell the host.'}stream?.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;show('saved')};recorder.start(1000);startedAt=Date.now();show('recording');let update=()=>{let n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=fmt(n)+' / 03:00';if(n>=180&&recorder?.state==='recording')recorder.stop()};update();tick=setInterval(update,250);if(navigator.wakeLock?.request){try{window.wakeLockRef=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){alert('Camera or microphone could not start. Check permissions and handset connection, then try again. '+e.message)}}
+async function begin(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});$('preview').srcObject=stream;let types=['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];let mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onstop=async()=>{clearInterval(tick);let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});try{await save({name:guest,created:Date.now(),blob,type:blob.type,size:blob.size});$('savedText').textContent='Your message has been saved on this phone.'}catch(e){$('savedText').textContent='The video could not be saved. Please tell the host.'}stream?.getTracks().forEach(t=>t.stop());stream=null;$('preview').srcObject=null;show('saved')};recorder.start(1000);startedAt=Date.now();show('recording');let update=()=>{let n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=fmt(n)+' / 03:00';if(n>=180&&recorder?.state==='recording')recorder.stop()};update();tick=setInterval(update,250);if(navigator.storage?.persist){try{await navigator.storage.persist()}catch(e){}}if(navigator.wakeLock?.request){try{window.wakeLockRef=await navigator.wakeLock.request('screen')}catch(e){}}}catch(e){alert('Camera or microphone could not start. Check permissions and handset connection, then try again. '+e.message)}}
 $('record').onclick=begin;$('stop').onclick=()=>{if(recorder?.state==='recording')recorder.stop()};$('another').onclick=()=>{$('guestName').value='';guest='';show('welcome')};
 $('adminLink').onclick=admin;$('adminBack').onclick=()=>show('welcome');
 async function admin(){show('admin');try{let xs=await all();$('count').textContent=xs.length+' message(s) saved on this phone';$('messageList').innerHTML='';xs.forEach(m=>{let d=document.createElement('div');d.className='item';let t=document.createElement('div');t.textContent=m.name+' · '+new Date(m.created).toLocaleString()+' · '+(m.size/1048576).toFixed(1)+' MB';d.append(t);let b=document.createElement('button');b.textContent='Download video';b.onclick=()=>download(m);d.append(b);$('messageList').append(d)})}catch(e){$('count').textContent='Could not read saved messages: '+e.message}}
