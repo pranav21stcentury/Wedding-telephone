@@ -2,10 +2,19 @@ name: Build Muhurtham Telephone Native APK
 
 on:
   workflow_dispatch:
+    inputs:
+      project_zip:
+        description: 'Repository path to the Android project ZIP'
+        required: true
+        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip'
+        type: string
   push:
     branches:
       - main
       - master
+    paths:
+      - 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip'
+      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: read
@@ -15,8 +24,26 @@ jobs:
     name: Build debug APK
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Extract Android project ZIP
+        shell: bash
+        env:
+          PROJECT_ZIP: ${{ github.event.inputs.project_zip || 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip' }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$PROJECT_ZIP" ]; then
+            echo "Project ZIP not found: $PROJECT_ZIP"
+            echo "Repository files at root:"
+            ls -la
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/muhurtham-native"
+          unzip -o "$PROJECT_ZIP" -d "$RUNNER_TEMP/muhurtham-native"
+          echo "PROJECT_DIR=$RUNNER_TEMP/muhurtham-native" >> "$GITHUB_ENV"
+          echo "Extracted project files:"
+          find "$RUNNER_TEMP/muhurtham-native" -maxdepth 4 -type f | sort | head -100
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -36,12 +63,13 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build native debug APK
+        working-directory: ${{ runner.temp }}/muhurtham-native
         run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Muhurtham-Telephone-Native-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/muhurtham-native/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
