@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone V15 - Android 9 · 720p/SD fallback · 2 Mbps bitrate · performance preview · auto exposure · SD card · 2-minute limit
+name: Build Muhurtham Telephone V16 - Android 9 · 720p/SD fallback · 2 Mbps bitrate · name-entry keyboard resize/caps · wedding text corrections · SD card · 2-minute limit
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify V15 APK (720p/SD fallback, 2 Mbps bitrate, performance preview, true auto exposure, SD card, 2-minute limit)
+    name: Build and verify V16 APK (720p/SD fallback, 2 Mbps bitrate, keyboard resize and auto-capitalisation, text corrections, true auto exposure, SD card, 2-minute limit)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -16,12 +16,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract V15 Android project
+      - name: Extract V16 Android project
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v15_720P_SMOOTHER_RECORDING.zip"
-          OUT="$RUNNER_TEMP/muhurtham-v15"
+          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v16_NAME_ENTRY_UI_FIX.zip"
+          OUT="$RUNNER_TEMP/muhurtham-v16"
           if [[ ! -f "$ZIP" ]]; then
             echo "ERROR: Missing $(basename "$ZIP") in repository root"
             find "$GITHUB_WORKSPACE" -maxdepth 2 -name '*.zip' -print
@@ -38,7 +38,7 @@ jobs:
           PY
           PROJECT="$(find "$OUT" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
           if [[ -z "$PROJECT" || ! -d "$PROJECT/app" ]]; then
-            echo 'ERROR: Could not locate Android Gradle project in V15 ZIP'
+            echo 'ERROR: Could not locate Android Gradle project in V16 ZIP'
             find "$OUT" -maxdepth 4 -type f -name 'settings.gradle*' -print
             exit 1
           fi
@@ -82,7 +82,7 @@ jobs:
           cd "$PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Verify Android 9 minimum SDK and V15 version
+      - name: Verify Android 9 minimum SDK and V16 version
         shell: bash
         run: |
           set -euo pipefail
@@ -98,17 +98,17 @@ jobs:
             echo "ERROR: APK minimum SDK is not 28 (Android 9)."
             exit 1
           fi
-          if [[ "$BADGING" != *"versionCode='15'"* ]]; then
-            echo "ERROR: APK versionCode is not 15."
+          if [[ "$BADGING" != *"versionCode='16'"* ]]; then
+            echo "ERROR: APK versionCode is not 16."
             exit 1
           fi
-          echo 'Verified: minSdk 28 and versionCode 15.'
+          echo 'Verified: minSdk 28 and versionCode 16.'
           ls -lh "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-V15-MotoG6-Optimised-APK
+          name: Muhurtham-Telephone-V16-MotoG6-Optimised-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
