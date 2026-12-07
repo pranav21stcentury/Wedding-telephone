@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone Native APK - Android 9 Brightness Fix
+name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build native debug APK
+    name: Build and verify V11 APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -16,40 +16,31 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Locate and extract v10 Android 9-compatible project
+      - name: Extract V11 Android project
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os, zipfile
           from pathlib import Path
-
-          root = Path(os.environ["GITHUB_WORKSPACE"])
-          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_BRIGHTNESS_FIX.zip"
-          if not zip_path.is_file():
-              print("ERROR: Missing project ZIP:", zip_path.name)
-              print("ZIP files at repository root:")
-              for p in sorted(root.glob("*.zip")):
-                  print(" -", p.name)
+          root = Path(os.environ['GITHUB_WORKSPACE'])
+          zpath = root / 'Muhurtham_Telephone_NATIVE_ANDROID_v11_ANDROID9_AUTO_AE.zip'
+          if not zpath.is_file():
+              print('ERROR: Missing', zpath.name)
+              print('ZIP files found:', [p.name for p in root.glob('*.zip')])
               raise SystemExit(1)
-
-          extract = Path(os.environ["RUNNER_TEMP"]) / "muhurtham-v10"
-          extract.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(zip_path) as z:
-              z.extractall(extract)
-
-          candidates = list(extract.rglob("settings.gradle")) + list(extract.rglob("settings.gradle.kts"))
-          candidates = [p for p in candidates if (p.parent / "app" / "build.gradle").is_file() or (p.parent / "app" / "build.gradle.kts").is_file()]
+          out = Path(os.environ['RUNNER_TEMP']) / 'muhurtham-v11'
+          out.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(zpath) as z:
+              z.extractall(out)
+          candidates = list(out.rglob('settings.gradle')) + list(out.rglob('settings.gradle.kts'))
+          candidates = [p for p in candidates if (p.parent/'app'/'build.gradle').is_file() or (p.parent/'app'/'build.gradle.kts').is_file()]
           if not candidates:
-              print("ERROR: ZIP does not contain a valid Android Gradle project.")
-              for p in list(extract.rglob("*"))[:100]:
-                  print(p)
-              raise SystemExit(1)
-
+              raise SystemExit('ERROR: No valid Android Gradle project found in ZIP')
           project = candidates[0].parent.resolve()
-          with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write(f"PROJECT_DIR={project}\n")
-          print("Android project:", project)
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write(f'PROJECT_DIR={project}\\n')
+          print('Project directory:', project)
           PY
 
       - name: Set up Java 17
@@ -58,21 +49,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configure Android SDK (without obsolete tools package)
+      - name: Configure Android SDK
         shell: bash
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
-          if [[ -z "$SDKMANAGER" ]]; then
-            echo "ERROR: sdkmanager was not found under $SDK_ROOT/cmdline-tools"
-            exit 1
-          fi
+          if [[ -z "$SDKMANAGER" ]]; then echo 'ERROR: sdkmanager not found'; exit 1; fi
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
-            "platform-tools"
+            'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
@@ -83,35 +69,27 @@ jobs:
 
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
-        shell: bash
         run: gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Verify APK minimum SDK and Android 9 compatibility
+      - name: Verify Android 9 minimum SDK and V11 version
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          if [[ ! -s "$APK" ]]; then
-            echo "ERROR: APK was not generated."
-            find app/build/outputs -type f 2>/dev/null || true
-            exit 1
-          fi
+          APK='app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep "^package:"
-          SDK_LINE="$(echo "$BADGING" | grep "^sdkVersion:" || true)"
-          echo "APK minimum SDK: $SDK_LINE"
-          if ! echo "$SDK_LINE" | grep -q "28"; then
-            echo "ERROR: APK minimum SDK is not Android 9 / API 28."
-            exit 1
-          fi
+          echo "$BADGING" | grep '^package:'
+          echo "$BADGING" | grep '^sdkVersion:' | grep -q "'28'"
+          echo "$BADGING" | grep '^versionCode:' | grep -q "'11'"
+          echo 'Verified: minSdk 28 and versionCode 11.'
           ls -lh "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-v10-Android9-Brightness-Fix-APK
+          name: Muhurtham-Telephone-V11-Android9-Auto-AE-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
