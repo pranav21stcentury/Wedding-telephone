@@ -16,7 +16,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Locate and extract v9 Android project
+      - name: Locate and extract corrected v9 Android project
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
-          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v9_CAMERAX.zip"
+          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v9_CAMERAX_FIXED.zip"
           if not zip_path.is_file():
               print("ERROR: Missing project ZIP:", zip_path.name)
               print("ZIP files at repository root:")
@@ -102,7 +102,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-v9-CameraX-APK
+          name: Muhurtham-Telephone-v9-CameraX-FIXED-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
