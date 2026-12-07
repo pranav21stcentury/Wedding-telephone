@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure
+name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure (workflow fix)
 
 on:
   workflow_dispatch:
@@ -20,28 +20,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os, zipfile
+          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v11_ANDROID9_AUTO_AE.zip"
+          OUT="$RUNNER_TEMP/muhurtham-v11"
+          if [[ ! -f "$ZIP" ]]; then
+            echo "ERROR: Missing $(basename "$ZIP") in repository root"
+            find "$GITHUB_WORKSPACE" -maxdepth 2 -name '*.zip' -print
+            exit 1
+          fi
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+          python3 - "$ZIP" "$OUT" <<'PY'
+          import sys, zipfile
           from pathlib import Path
-          root = Path(os.environ['GITHUB_WORKSPACE'])
-          zpath = root / 'Muhurtham_Telephone_NATIVE_ANDROID_v11_ANDROID9_AUTO_AE.zip'
-          if not zpath.is_file():
-              print('ERROR: Missing', zpath.name)
-              print('ZIP files found:', [p.name for p in root.glob('*.zip')])
-              raise SystemExit(1)
-          out = Path(os.environ['RUNNER_TEMP']) / 'muhurtham-v11'
-          out.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(zpath) as z:
-              z.extractall(out)
-          candidates = list(out.rglob('settings.gradle')) + list(out.rglob('settings.gradle.kts'))
-          candidates = [p for p in candidates if (p.parent/'app'/'build.gradle').is_file() or (p.parent/'app'/'build.gradle.kts').is_file()]
-          if not candidates:
-              raise SystemExit('ERROR: No valid Android Gradle project found in ZIP')
-          project = candidates[0].parent.resolve()
-          with open(os.environ['GITHUB_ENV'], 'a') as f:
-              f.write(f'PROJECT_DIR={project}\\n')
-          print('Project directory:', project)
+          archive, destination = map(Path, sys.argv[1:])
+          with zipfile.ZipFile(archive) as z:
+              z.extractall(destination)
           PY
+          PROJECT="$(find "$OUT" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
+          if [[ -z "$PROJECT" || ! -d "$PROJECT/app" ]]; then
+            echo 'ERROR: Could not locate Android Gradle project in V11 ZIP'
+            find "$OUT" -maxdepth 4 -type f -name 'settings.gradle*' -print
+            exit 1
+          fi
+          if [[ ! -f "$PROJECT/app/build.gradle" && ! -f "$PROJECT/app/build.gradle.kts" ]]; then
+            echo 'ERROR: app Gradle build file missing'
+            exit 1
+          fi
+          printf 'PROJECT_DIR=%s\n' "$PROJECT" >> "$GITHUB_ENV"
+          echo "Project directory: $PROJECT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -59,8 +65,8 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
             'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          printf 'ANDROID_HOME=%s\n' "$SDK_ROOT" >> "$GITHUB_ENV"
+          printf 'ANDROID_SDK_ROOT=%s\n' "$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -68,15 +74,19 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle --no-daemon --stacktrace assembleDebug
-
-      - name: Verify Android 9 minimum SDK and V11 version
-        working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
           set -euo pipefail
-          APK='app/build/outputs/apk/debug/app-debug.apk'
+          echo "Building from: $PROJECT_DIR"
+          test -f "$PROJECT_DIR/settings.gradle" -o -f "$PROJECT_DIR/settings.gradle.kts"
+          cd "$PROJECT_DIR"
+          gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify Android 9 minimum SDK and V11 version
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
