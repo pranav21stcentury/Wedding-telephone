@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v6_FIXED.zip"
+          ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v7_CAMERA_FIX.zip"
           echo "Repository root contents:"
           ls -lah "$GITHUB_WORKSPACE"
 
