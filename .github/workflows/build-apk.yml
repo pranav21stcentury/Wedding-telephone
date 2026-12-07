@@ -1,19 +1,14 @@
+
 name: Build Muhurtham Telephone Native APK
 
 on:
   workflow_dispatch:
     inputs:
       project_zip:
-        description: 'Repository path to the native Android project ZIP'
+        description: 'Native Android project ZIP in repository root'
         required: true
-        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v5_UI_FIX.zip'
+        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
         type: string
-  push:
-    branches:
-      - main
-    paths:
-      - 'Muhurtham_Telephone_NATIVE_ANDROID_v5_UI_FIX.zip'
-      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: read
@@ -22,27 +17,51 @@ jobs:
   build:
     name: Build native debug APK
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project ZIP
+      - name: Locate and extract Android project ZIP
         shell: bash
         env:
-          PROJECT_ZIP_INPUT: ${{ github.event.inputs.project_zip }}
+          PROJECT_ZIP: ${{ inputs.project_zip }}
         run: |
           set -euo pipefail
-          PROJECT_ZIP="${PROJECT_ZIP_INPUT:-Muhurtham_Telephone_NATIVE_ANDROID_v5_UI_FIX.zip}"
-          echo "Using project ZIP: [$PROJECT_ZIP]"
-          test -f "$PROJECT_ZIP" || { echo "ERROR: ZIP not found: $PROJECT_ZIP"; ls -la; exit 1; }
-          mkdir -p "$RUNNER_TEMP/muhurtham-native"
-          unzip -oq "$PROJECT_ZIP" -d "$RUNNER_TEMP/muhurtham-native"
-          test -f "$RUNNER_TEMP/muhurtham-native/settings.gradle"
-          test -f "$RUNNER_TEMP/muhurtham-native/app/build.gradle"
-          test -f "$RUNNER_TEMP/muhurtham-native/app/src/main/AndroidManifest.xml"
-          test -f "$RUNNER_TEMP/muhurtham-native/app/src/main/java/com/malligai/telephone/MainActivity.java"
-          echo "Extracted native Android project successfully."
-          echo "PROJECT_DIR=$RUNNER_TEMP/muhurtham-native" >> "$GITHUB_ENV"
+
+          echo "Checking repository root..."
+          ls -lah
+
+          if [[ ! -f "$PROJECT_ZIP" ]]; then
+            echo "ERROR: ZIP not found: $PROJECT_ZIP"
+            exit 1
+          fi
+
+          EXTRACT_DIR="$RUNNER_TEMP/muhurtham-native"
+          mkdir -p "$EXTRACT_DIR"
+
+          echo "Extracting: $PROJECT_ZIP"
+          unzip -oq "$PROJECT_ZIP" -d "$EXTRACT_DIR"
+
+          echo "Searching for Gradle project..."
+          SETTINGS_FILE="$(find "$EXTRACT_DIR" -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)"
+
+          if [[ -z "$SETTINGS_FILE" ]]; then
+            echo "ERROR: settings.gradle not found in ZIP."
+            find "$EXTRACT_DIR" -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+
+          if [[ ! -f "$PROJECT_DIR/app/build.gradle" && ! -f "$PROJECT_DIR/app/build.gradle.kts" ]]; then
+            echo "ERROR: Android app Gradle file not found."
+            find "$PROJECT_DIR" -maxdepth 4 -type f
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Native project located at: $PROJECT_DIR"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -50,22 +69,62 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
+
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "ERROR: sdkmanager not found under $SDK_ROOT"
+            exit 1
+          fi
+
+          echo "Using SDK manager: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platform-tools"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Build native APK
+        shell: bash
         working-directory: ${{ runner.temp }}/muhurtham-native
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Upload APK
+      - name: Verify APK
+        shell: bash
+        working-directory: ${{ runner.temp }}/muhurtham-native
+        run: |
+          set -euo pipefail
+
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          if [[ ! -f "$APK" ]]; then
+            echo "ERROR: APK was not generated."
+            find app/build/outputs -type f 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "APK successfully generated:"
+          ls -lh "$APK"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Muhurtham-Telephone-Native-APK
