@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone Native APK - Android 9 Recording Fix
+name: Build Muhurtham Telephone Native APK - Android 9 Brightness Fix
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
-          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_RECORDING_FIX.zip"
+          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_BRIGHTNESS_FIX.zip"
           if not zip_path.is_file():
               print("ERROR: Missing project ZIP:", zip_path.name)
               print("ZIP files at repository root:")
@@ -111,7 +111,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-v10-Android9-Recording-Fix-APK
+          name: Muhurtham-Telephone-v10-Android9-Brightness-Fix-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
