@@ -4,24 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       project_zip:
-        description: 'Repository path to the Android project ZIP'
+        description: 'Repository path to the native Android project ZIP'
         required: true
-        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip'
+        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
         type: string
-  push:
-    branches:
-      - main
-      - master
-    paths:
-      - 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip'
-      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build native debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,20 +23,22 @@ jobs:
       - name: Extract Android project ZIP
         shell: bash
         env:
-          PROJECT_ZIP: ${{ github.event.inputs.project_zip || 'Muhurtham_Telephone_NATIVE_ANDROID_v2.zip' }}
+          PROJECT_ZIP: ${{ inputs.project_zip }}
         run: |
           set -euo pipefail
-          if [ ! -f "$PROJECT_ZIP" ]; then
-            echo "Project ZIP not found: $PROJECT_ZIP"
-            echo "Repository files at root:"
+          if [[ ! -f "$PROJECT_ZIP" ]]; then
+            echo "ERROR: ZIP not found at repository path: $PROJECT_ZIP"
+            echo "Files at repository root:"
             ls -la
             exit 1
           fi
           mkdir -p "$RUNNER_TEMP/muhurtham-native"
-          unzip -o "$PROJECT_ZIP" -d "$RUNNER_TEMP/muhurtham-native"
+          unzip -oq "$PROJECT_ZIP" -d "$RUNNER_TEMP/muhurtham-native"
+          test -f "$RUNNER_TEMP/muhurtham-native/settings.gradle"
+          test -f "$RUNNER_TEMP/muhurtham-native/app/build.gradle"
+          test -f "$RUNNER_TEMP/muhurtham-native/app/src/main/java/com/malligai/telephone/MainActivity.java"
           echo "PROJECT_DIR=$RUNNER_TEMP/muhurtham-native" >> "$GITHUB_ENV"
-          echo "Extracted project files:"
-          find "$RUNNER_TEMP/muhurtham-native" -maxdepth 5 -type f | sort | head -150
+          echo "Extracted native project successfully."
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -51,27 +46,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # GitHub's Ubuntu runner already has Android command-line tools installed.
-      # Do not request the obsolete SDK package named "tools".
-      - name: Install Android SDK packages
+      - name: Install Android SDK components
         shell: bash
         run: |
           set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager | sort | tail -1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "Android sdkmanager was not found on the runner."
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | sort | tail -1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "ERROR: Android sdkmanager not found under $SDK_ROOT"
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build native debug APK
+      - name: Build APK
         working-directory: ${{ runner.temp }}/muhurtham-native
         run: gradle --no-daemon --stacktrace assembleDebug
 
