@@ -25,7 +25,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
-          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_KIOSK_AUTO_RECORD.zip"
+          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_COMPATIBLE.zip"
           if not zip_path.is_file():
               print("ERROR: Missing project ZIP:", zip_path.name)
               print("ZIP files at repository root:")
@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Verify APK
+      - name: Verify APK and Android 9 compatibility
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
@@ -95,6 +95,15 @@ jobs:
           if [[ ! -s "$APK" ]]; then
             echo "ERROR: APK was not generated."
             find app/build/outputs -type f 2>/dev/null || true
+            exit 1
+          fi
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep "^package:"
+          SDK_LINE="$(echo "$BADGING" | grep "^sdkVersion:" || true)"
+          echo "APK minimum SDK: $SDK_LINE"
+          if ! echo "$SDK_LINE" | grep -q "28"; then
+            echo "ERROR: APK minimum SDK is not Android 9 / API 28."
             exit 1
           fi
           ls -lh "$APK"
