@@ -3,12 +3,6 @@ name: Build Muhurtham Telephone Native APK
 
 on:
   workflow_dispatch:
-    inputs:
-      project_zip:
-        description: 'Native Android project ZIP in repository root'
-        required: true
-        default: 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
-        type: string
 
 permissions:
   contents: read
@@ -24,44 +18,45 @@ jobs:
 
       - name: Locate and extract Android project ZIP
         shell: bash
-        env:
-          PROJECT_ZIP: ${{ inputs.project_zip }}
         run: |
           set -euo pipefail
 
-          echo "Checking repository root..."
+          echo "Repository root contents:"
           ls -lah
 
-          if [[ ! -f "$PROJECT_ZIP" ]]; then
-            echo "ERROR: ZIP not found: $PROJECT_ZIP"
+          ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v5_UI_FIX.zip"
+
+          if [[ ! -f "$GITHUB_WORKSPACE/$ZIP_FILE" ]]; then
+            echo "ERROR: Expected ZIP not found: $ZIP_FILE"
+            echo "ZIP files actually present:"
+            find "$GITHUB_WORKSPACE" -maxdepth 1 -type f -iname "*.zip" -printf '%f\n'
             exit 1
           fi
 
           EXTRACT_DIR="$RUNNER_TEMP/muhurtham-native"
           mkdir -p "$EXTRACT_DIR"
 
-          echo "Extracting: $PROJECT_ZIP"
-          unzip -oq "$PROJECT_ZIP" -d "$EXTRACT_DIR"
+          echo "Extracting $ZIP_FILE..."
+          unzip -oq "$GITHUB_WORKSPACE/$ZIP_FILE" -d "$EXTRACT_DIR"
 
-          echo "Searching for Gradle project..."
           SETTINGS_FILE="$(find "$EXTRACT_DIR" -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)"
 
           if [[ -z "$SETTINGS_FILE" ]]; then
-            echo "ERROR: settings.gradle not found in ZIP."
-            find "$EXTRACT_DIR" -maxdepth 4 -type f
+            echo "ERROR: No Gradle settings file found in ZIP."
+            find "$EXTRACT_DIR" -maxdepth 5 -type f
             exit 1
           fi
 
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
 
           if [[ ! -f "$PROJECT_DIR/app/build.gradle" && ! -f "$PROJECT_DIR/app/build.gradle.kts" ]]; then
-            echo "ERROR: Android app Gradle file not found."
+            echo "ERROR: app/build.gradle not found."
             find "$PROJECT_DIR" -maxdepth 4 -type f
             exit 1
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Native project located at: $PROJECT_DIR"
+          echo "Android project found at: $PROJECT_DIR"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -69,31 +64,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Android SDK components
-        shell: bash
         run: |
-          set -euo pipefail
-
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-
-          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
-
-          if [[ -z "$SDKMANAGER" ]]; then
-            echo "ERROR: sdkmanager not found under $SDK_ROOT"
-            exit 1
-          fi
-
-          echo "Using SDK manager: $SDKMANAGER"
-
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
-            "platform-tools"
-
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -101,18 +78,13 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build native APK
-        shell: bash
-        working-directory: ${{ runner.temp }}/muhurtham-native
-        run: |
-          set -euo pipefail
-          gradle --no-daemon --stacktrace assembleDebug
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK
-        shell: bash
-        working-directory: ${{ runner.temp }}/muhurtham-native
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-
           APK="app/build/outputs/apk/debug/app-debug.apk"
 
           if [[ ! -f "$APK" ]]; then
@@ -121,13 +93,12 @@ jobs:
             exit 1
           fi
 
-          echo "APK successfully generated:"
           ls -lh "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Muhurtham-Telephone-Native-APK
-          path: ${{ runner.temp }}/muhurtham-native/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
