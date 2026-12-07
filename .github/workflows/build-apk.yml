@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure (compiler fix)
+name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure (verification fix)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify V11 APK (compiler fix)
+    name: Build and verify V11 APK (verification fix)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -89,10 +89,19 @@ jobs:
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep '^package:'
-          echo "$BADGING" | grep '^sdkVersion:' | grep -q "'28'"
-          echo "$BADGING" | grep '^versionCode:' | grep -q "'11'"
+          printf '%s\n' "$BADGING" | sed -n -E '/^(package:|sdkVersion:|targetSdkVersion:)/p'
+
+          # Use Bash string checks to avoid early-exit pipeline failures under pipefail.
+          if [[ "$BADGING" != *"sdkVersion:'28'"* ]]; then
+            echo "ERROR: APK minimum SDK is not 28 (Android 9)."
+            exit 1
+          fi
+          if [[ "$BADGING" != *"versionCode='11'"* ]]; then
+            echo "ERROR: APK versionCode is not 11."
+            exit 1
+          fi
           echo 'Verified: minSdk 28 and versionCode 11.'
           ls -lh "$APK"
 
