@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone Native APK
+name: Build Muhurtham Telephone Native APK - Android 9 Recording Fix
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
           from pathlib import Path
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
-          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_COMPATIBLE.zip"
+          zip_path = root / "Muhurtham_Telephone_NATIVE_ANDROID_v10_ANDROID9_RECORDING_FIX.zip"
           if not zip_path.is_file():
               print("ERROR: Missing project ZIP:", zip_path.name)
               print("ZIP files at repository root:")
@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Verify APK and Android 9 compatibility
+      - name: Verify APK minimum SDK and Android 9 compatibility
         working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
         run: |
@@ -111,7 +111,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-v10-Android9-Kiosk-Auto-Record-APK
+          name: Muhurtham-Telephone-v10-Android9-Recording-Fix-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
