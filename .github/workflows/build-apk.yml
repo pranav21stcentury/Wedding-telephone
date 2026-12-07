@@ -9,6 +9,13 @@ on:
         default: 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
         type: string
 
+  push:
+    branches:
+      - main
+    paths:
+      - 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
+      - '.github/workflows/build-apk.yml'
+
 permissions:
   contents: read
 
