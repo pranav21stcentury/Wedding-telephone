@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v7_CAMERA_FIX.zip"
+          ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v8_CAMERA_REGRESSION_FIX.zip"
           echo "Repository root contents:"
           ls -lah "$GITHUB_WORKSPACE"
 
@@ -117,7 +117,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-Native-APK
+          name: Muhurtham-Telephone-v8-Native-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
