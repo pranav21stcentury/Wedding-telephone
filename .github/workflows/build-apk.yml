@@ -8,7 +8,6 @@ on:
         required: true
         default: 'Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip'
         type: string
-
   push:
     branches:
       - main
@@ -30,9 +29,11 @@ jobs:
       - name: Extract Android project ZIP
         shell: bash
         env:
-          PROJECT_ZIP: ${{ inputs.project_zip }}
+          PROJECT_ZIP_INPUT: ${{ github.event.inputs.project_zip }}
         run: |
           set -euo pipefail
+          PROJECT_ZIP="${PROJECT_ZIP_INPUT:-Muhurtham_Telephone_NATIVE_ANDROID_v4_COMPLETE_FIX.zip}"
+          echo "Using project ZIP: [$PROJECT_ZIP]"
           if [[ ! -f "$PROJECT_ZIP" ]]; then
             echo "ERROR: ZIP not found at repository path: $PROJECT_ZIP"
             echo "Files at repository root:"
