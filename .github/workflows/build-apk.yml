@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone V12 FIXED - Android 9 80 Percent Auto Exposure
+name: Build Muhurtham Telephone V13 - Android 9 Auto Exposure (true automatic exposure)
 
 on:
   workflow_dispatch:
@@ -8,30 +8,44 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify V12 APK
+    name: Build and verify V13 APK (true automatic exposure)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract V12 Android project
+      - name: Extract V13 Android project
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v12_ANDROID9_80PCT_EXPOSURE_FIXED.zip"
-          OUT="$RUNNER_TEMP/muhurtham-v12"
-          test -f "$ZIP" || { echo "Missing project ZIP: $ZIP"; find "$GITHUB_WORKSPACE" -maxdepth 2 -name '*.zip' -print; exit 1; }
-          rm -rf "$OUT" && mkdir -p "$OUT"
-          python3 - "$ZIP" "$OUT" <<'PYZIP'
+          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v13_ANDROID9_TRUE_AUTO_EXPOSURE.zip"
+          OUT="$RUNNER_TEMP/muhurtham-v13"
+          if [[ ! -f "$ZIP" ]]; then
+            echo "ERROR: Missing $(basename "$ZIP") in repository root"
+            find "$GITHUB_WORKSPACE" -maxdepth 2 -name '*.zip' -print
+            exit 1
+          fi
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+          python3 - "$ZIP" "$OUT" <<'PY'
           import sys, zipfile
           from pathlib import Path
           archive, destination = map(Path, sys.argv[1:])
           with zipfile.ZipFile(archive) as z:
               z.extractall(destination)
-          PYZIP
+          PY
           PROJECT="$(find "$OUT" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs -r dirname)"
-          test -n "$PROJECT" && test -d "$PROJECT/app" || { echo 'Android project not found in ZIP'; exit 1; }
+          if [[ -z "$PROJECT" || ! -d "$PROJECT/app" ]]; then
+            echo 'ERROR: Could not locate Android Gradle project in V13 ZIP'
+            find "$OUT" -maxdepth 4 -type f -name 'settings.gradle*' -print
+            exit 1
+          fi
+          if [[ ! -f "$PROJECT/app/build.gradle" && ! -f "$PROJECT/app/build.gradle.kts" ]]; then
+            echo 'ERROR: app Gradle build file missing'
+            exit 1
+          fi
           printf 'PROJECT_DIR=%s\n' "$PROJECT" >> "$GITHUB_ENV"
           echo "Project directory: $PROJECT"
 
@@ -47,9 +61,10 @@ jobs:
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
-          test -n "$SDKMANAGER" || { echo 'sdkmanager not found'; exit 1; }
+          if [[ -z "$SDKMANAGER" ]]; then echo 'ERROR: sdkmanager not found'; exit 1; fi
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
           printf 'ANDROID_HOME=%s\n' "$SDK_ROOT" >> "$GITHUB_ENV"
           printf 'ANDROID_SDK_ROOT=%s\n' "$SDK_ROOT" >> "$GITHUB_ENV"
 
@@ -62,10 +77,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo "Building from: $PROJECT_DIR"
+          test -f "$PROJECT_DIR/settings.gradle" -o -f "$PROJECT_DIR/settings.gradle.kts"
           cd "$PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Verify Android 9 minimum SDK and V12 version
+      - name: Verify Android 9 minimum SDK and V13 version
         shell: bash
         run: |
           set -euo pipefail
@@ -75,15 +92,23 @@ jobs:
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | sed -n -E '/^(package:|sdkVersion:|targetSdkVersion:)/p'
-          [[ "$BADGING" == *"sdkVersion:'28'"* ]] || { echo 'ERROR: APK minSdk is not 28'; exit 1; }
-          [[ "$BADGING" == *"versionCode='12'"* ]] || { echo 'ERROR: APK versionCode is not 12'; exit 1; }
-          echo 'Verified: minSdk 28 (Android 9), versionCode 12.'
+
+          # Use Bash string checks to avoid early-exit pipeline failures under pipefail.
+          if [[ "$BADGING" != *"sdkVersion:'28'"* ]]; then
+            echo "ERROR: APK minimum SDK is not 28 (Android 9)."
+            exit 1
+          fi
+          if [[ "$BADGING" != *"versionCode='13'"* ]]; then
+            echo "ERROR: APK versionCode is not 13."
+            exit 1
+          fi
+          echo 'Verified: minSdk 28 and versionCode 13.'
           ls -lh "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-V12-FIXED-Android9-80pct-Auto-Exposure-APK
+          name: Muhurtham-Telephone-V13-Android9-True-Auto-Exposure-FIXED-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
