@@ -16,7 +16,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Locate and extract v10 Android project
+      - name: Locate and extract v10 Android 9-compatible project
         shell: bash
         run: |
           set -euo pipefail
@@ -102,7 +102,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-v10-Kiosk-Auto-Record-APK
+          name: Muhurtham-Telephone-v10-Android9-Kiosk-Auto-Record-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
