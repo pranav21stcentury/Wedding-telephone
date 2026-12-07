@@ -1,4 +1,4 @@
-name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure (workflow fix)
+name: Build Muhurtham Telephone V11 - Android 9 Auto Exposure (compiler fix)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and verify V11 APK
+    name: Build and verify V11 APK (compiler fix)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v11_ANDROID9_AUTO_AE.zip"
+          ZIP="$GITHUB_WORKSPACE/Muhurtham_Telephone_NATIVE_ANDROID_v11_ANDROID9_AUTO_AE_FIXED.zip"
           OUT="$RUNNER_TEMP/muhurtham-v11"
           if [[ ! -f "$ZIP" ]]; then
             echo "ERROR: Missing $(basename "$ZIP") in repository root"
@@ -99,7 +99,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Muhurtham-Telephone-V11-Android9-Auto-AE-APK
+          name: Muhurtham-Telephone-V11-Android9-Auto-AE-FIXED-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
