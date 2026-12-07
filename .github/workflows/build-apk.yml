@@ -21,13 +21,13 @@ jobs:
           set -euo pipefail
           ZIP_FILE="Muhurtham_Telephone_NATIVE_ANDROID_v6_FIXED.zip"
 
-          echo "Repository root:"
-          ls -lah
+          echo "Repository root contents:"
+          ls -lah "$GITHUB_WORKSPACE"
 
           if [[ ! -f "$GITHUB_WORKSPACE/$ZIP_FILE" ]]; then
-            echo "ERROR: Expected project ZIP not found: $ZIP_FILE"
+            echo "ERROR: Project ZIP not found: $ZIP_FILE"
             echo "ZIP files in repository root:"
-            find "$GITHUB_WORKSPACE" -maxdepth 1 -type f -iname '*.zip' -printf '%f\n'
+            find "$GITHUB_WORKSPACE" -maxdepth 1 -type f -iname '*.zip' -printf '%f\\n'
             exit 1
           fi
 
@@ -35,17 +35,22 @@ jobs:
           mkdir -p "$EXTRACT_DIR"
           unzip -oq "$GITHUB_WORKSPACE/$ZIP_FILE" -d "$EXTRACT_DIR"
 
-          SETTINGS_FILE="$(find "$EXTRACT_DIR" -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)"
+          SETTINGS_FILE="$(find "$EXTRACT_DIR" -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
           if [[ -z "$SETTINGS_FILE" ]]; then
-            echo "ERROR: No settings.gradle found in project ZIP."
+            echo "ERROR: settings.gradle(.kts) not found inside project ZIP."
             find "$EXTRACT_DIR" -maxdepth 5 -type f
             exit 1
           fi
 
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           if [[ ! -f "$PROJECT_DIR/app/build.gradle" && ! -f "$PROJECT_DIR/app/build.gradle.kts" ]]; then
-            echo "ERROR: Android app Gradle file not found."
+            echo "ERROR: app/build.gradle(.kts) not found beside settings file."
             find "$PROJECT_DIR" -maxdepth 5 -type f
+            exit 1
+          fi
+
+          if [[ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]]; then
+            echo "ERROR: AndroidManifest.xml not found in app module."
             exit 1
           fi
 
@@ -58,15 +63,44 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
+      # Do not use android-actions/setup-android here. Its current setup path
+      # invokes the obsolete SDK package name 'tools', which fails with:
+      # Warning: Failed to find package 'tools'.
+      - name: Configure Android SDK and install required packages
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [[ ! -d "$SDK_ROOT" ]]; then
+            echo "ERROR: Android SDK directory does not exist: $SDK_ROOT"
+            exit 1
+          fi
+
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "ERROR: sdkmanager not found under $SDK_ROOT/cmdline-tools"
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "Android SDK: $SDK_ROOT"
+          echo "Using sdkmanager: $SDKMANAGER"
+          chmod +x "$SDKMANAGER"
+
+          echo "Accepting Android SDK licences..."
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          set -o pipefail
+
+          echo "Installing only the required SDK packages..."
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            'platforms;android-35' \
+            'build-tools;35.0.0' \
+            'platform-tools'
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -74,16 +108,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
+        shell: bash
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Verify APK
-        working-directory: ${{ env.PROJECT_DIR }}
         shell: bash
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
+          if [[ ! -s "$APK" ]]; then
+            echo "ERROR: APK was not generated."
+            find app/build/outputs -type f 2>/dev/null || true
+            exit 1
+          fi
+          echo "APK generated successfully:"
           ls -lh "$APK"
 
       - name: Upload APK artifact
